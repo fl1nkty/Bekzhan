@@ -1,0 +1,52 @@
+graph TD
+    subgraph Генерация
+        A[LLM-модель] --> B(Генератор вопросов)
+        B --> C(Генератор SQL)
+    end
+
+    %% SQL-запрос отправляется на параллельную проверку и выполнение
+    C --> D & E & F & H
+
+    subgraph "Проверка и Выполнение"
+        direction LR
+        subgraph "Критик"
+            direction TB
+            D[Проверка синтаксиса]
+            E[Проверка логики]
+            F[Проверка релевантности]
+        end
+        subgraph "База данных"
+            direction TB
+            H[Сервис выполнения SQL] --> G[(База данных)]
+            G -- Результат --> H
+        end
+    end
+
+    %% Результаты всех проверок собираются в одной точке для принятия решения
+    D -- Статус --> L
+    E -- Статус --> L
+    F -- Статус --> L
+    H -- Статус --> L
+
+    L{Все этапы<br/>пройдены успешно?}
+
+    %% Ветвление логики в зависимости от результата
+    L -- Да --> M[Успех: Возврат результата]
+    L -- Нет --> J[Формировщик отзыва]
+
+    subgraph "Обратная связь"
+        J --> K[Сообщение с отзывом]
+        K -- Отзыв для улучшения --> A
+    end
+
+    %% Стилизация узлов для наглядности
+    style A fill:#bbdefb,stroke:#333,stroke-width:1.5px
+    style D fill:#ffccbc,stroke:#333,stroke-width:1.5px
+    style E fill:#ffccbc,stroke:#333,stroke-width:1.5px
+    style F fill:#ffccbc,stroke:#333,stroke-width:1.5px
+    style H fill:#e0f2f1,stroke:#333,stroke-width:1.5px
+    style G fill:#c8e6c9,stroke:#333,stroke-width:1.5px
+    style L fill:#ffe0b2,stroke:#333,stroke-width:1.5px
+    style M fill:#dcedc8,stroke:#333,stroke-width:1.5px
+    style J fill:#fff9c4,stroke:#333,stroke-width:1.5px
+    style K fill:#fff9c4,stroke:#333,stroke-width:1.5px
